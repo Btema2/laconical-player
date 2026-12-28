@@ -1,6 +1,7 @@
 # Build outputs
 build/
 **/build/
+**/bin/
 
 # Gradle
 .gradle/
@@ -35,6 +36,7 @@ build_log.txt
 !.claude/skills
 .openclaude/
 .superpowers/
+docs/superpowers/
 .codex/
 .github/hooks/
 .grok/

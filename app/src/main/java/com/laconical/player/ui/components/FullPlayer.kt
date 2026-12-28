@@ -342,7 +342,7 @@ fun FullPlayer(
                         .fillMaxWidth()
                         // Sibling of the seek-bar anchor above, not the outer BoxWithConstraints —
                         // lifts only this row above the system nav bar without moving any
-                        // onGloballyPositioned-reported morph anchor (see CLAUDE.md Animation Pitfalls).
+                        // onGloballyPositioned-reported morph anchor (see docs/morph-transition.md).
                         .navigationBarsPadding()
                         .padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -447,7 +447,7 @@ fun VisualizerSeekBar(
     isPlaying: Boolean,
     expandedFraction: Float,
     /** False while the lyrics morph is mid-transition — a scrub started on a moving/resizing
-     *  bar would fight the lerp every frame (see CLAUDE.md morph pitfalls). Tap/drag re-enable
+     *  bar would fight the lerp every frame (see docs/morph-transition.md). Tap/drag re-enable
      *  once the bar is settled at either end (full player or the lyrics view). */
     enabled: Boolean = true,
 ) {

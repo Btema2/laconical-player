@@ -22,10 +22,12 @@ I welcome pull requests!
 4. Push to your fork and submit a pull request.
 
 Please make sure your code:
-- Builds successfully (`./gradlew assembleDebug`)
-- Follows the `LaconicalTheme` design system — no hardcoded colors or raw hex values in component code
-- Keeps animations on compositor-friendly properties (`scale`, `alpha`, `offset`) only
-- Does not mutate state inside Compose `Canvas` draw blocks
+- Builds and passes the checks: `./gradlew assembleDebug lint testDebugUnitTest :core:model:test`
+- Takes colors for new UI from `LocalAppBackground`, `LocalAppSurface` and the playing track's dominant color, not new hex values
+- Animates only `scale`, `alpha` and `translation` in `graphicsLayer`
+- Does not change state inside Compose `Canvas` draw blocks
+
+[AGENTS.md](AGENTS.md) has the full rules and a map of the docs. It's written for AI agents but works just as well for people. Unbuilt ideas are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Community
 
