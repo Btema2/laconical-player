@@ -13,9 +13,12 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import kotlin.math.abs
 
 /**
- * Follow-finger swipe-up that starts anywhere on this element, including on top of buttons: a real
+ * Follow-finger swipe-up that starts anywhere on this element, including on its child buttons: a real
  * drag past touch slop cancels the button's own press, while a plain tap never crosses slop and is
  * left alone. Downward drags are not consumed, so a parent sheet can still collapse.
+ *
+ * Siblings drawn on top are not covered: on the full player, previous/play/next belong to the morph
+ * overlay, so a swipe starting on them is not seen here.
  *
  * @param onDragDelta vertical movement in px since the last event (negative is up).
  * @param onDragEnd vertical velocity in px/s on release (negative is up).

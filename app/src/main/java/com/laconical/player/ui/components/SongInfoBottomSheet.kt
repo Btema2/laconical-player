@@ -81,19 +81,6 @@ fun SongInfoBottomSheet(
     val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
-    // Intercept upward nested scroll deltas so sheet cannot be dragged/expanded upward past top
-    val preventUpwardDragConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                return if (available.y < 0f) {
-                    Offset(0f, available.y) // consume all upward drag
-                } else {
-                    Offset.Zero
-                }
-            }
-        }
-    }
-
     // White with a subtle 15% tint of thumbnail dominant color for high contrast & legibility
     val primaryAccent = if (dominantColor != null) {
         Color(
@@ -118,7 +105,7 @@ fun SongInfoBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .nestedScroll(preventUpwardDragConnection)
+                .nestedScroll(ConsumeLeftoverUpwardScroll)
                 .padding(bottom = 24.dp),
         ) {
             // Header
@@ -460,4 +447,13 @@ private fun copyToClipboard(context: Context, label: String, text: String) {
     val clip = ClipData.newPlainText(label, text)
     clipboard.setPrimaryClip(clip)
     Toast.makeText(context, "$label copied to clipboard", Toast.LENGTH_SHORT).show()
+}
+
+/**
+ * Keeps the sheet from being dragged up past its top. Runs after the content has scrolled, so a tab
+ * taller than the sheet (landscape, large fonts) can still be scrolled to its end.
+ */
+internal object ConsumeLeftoverUpwardScroll : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0f) Offset(0f, available.y) else Offset.Zero
 }
