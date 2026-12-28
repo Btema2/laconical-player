@@ -4,7 +4,7 @@
 **Graphify (MANDATORY):** Before exploring codebase (source browsing, grep, Read on unfamiliar files), run `graphify query "<question>"` first when `graphify-out/graph.json` exists. Use `graphify path "<A>" "<B>"` for relationships, `graphify explain "<concept>"` for focused concepts. Only fall back to raw grep/Read after graphify oriented you, or to modify/debug specific known lines. Applies to subagents too — include this rule in subagent prompts involving code exploration. See graphify section below for full details.
 **Dependency docs (MANDATORY):** Deps are bumped aggressively via Dependabot (Compose BOM, Media3, Coil 3, Kotlin/KSP, AGP are often months ahead of training data). APIs and behavior shift between these versions. Before using or debugging ANY library API here, fetch current docs via **context7 MCP** (`resolve-library-id` → `query-docs`) — do NOT rely on memory. This is how the morph regression below was diagnosed.
 **Worktrees:** Use `.worktrees/` for git worktree dirs.
-**SDK pin:** compileSdk/targetSdk stay at 36. Bump to 37 tried once (`5e2d44a`) and reverted (`9afe984`) — do not redo it, including as a side effect of a dependency bump, without checking why it broke first.
+**SDK level:** compileSdk/targetSdk are 37 in every module (Android 17). The first bump (`5e2d44a`) was reverted (`9afe984`) only because SDK 37 was still in beta. Compose 1.12+, Coil 3.6+, Navigation 2.10+, OkHttp 5.5+ all require compileSdk 37 — do not lower it.
 **Release checklist:** Before tagging/publishing a GitHub release, bump `versionCode`/`versionName` in `app/build.gradle.kts` FIRST, commit it, then `./gradlew assembleRelease` from that commit, then tag. v1.2 shipped with the APK still reporting `versionName "1.1"` (`versionCode=2`) because the bump was skipped — fixed after the fact by re-cutting the APK and replacing the release asset.
 
 ## Project Overview
@@ -18,7 +18,7 @@ Laconical Player — open-source Android music player (Namida-inspired). Local a
 ./gradlew clean assembleDebug    # clean build
 ./gradlew installDebug           # install on device
 ./gradlew lint
-./gradlew :core:media:test       # Robolectric + Media3 unit tests
+./gradlew testDebugUnitTest :core:model:test   # all unit tests
 ```
 
 ## Module Structure
@@ -53,7 +53,7 @@ Chain: **memory LRU(100) → Room (`lyrics` table, DB v2) → local sources (emb
 
 - `core:model/lyrics` — pure-JVM `LrcParser`, `Id3UsltParser` (Media3's Id3Decoder does NOT parse USLT; MP3 needs the hand-rolled parser), `currentLineIndex` binary search.
 - `core:data/lyrics` — `LyricsRepositoryImpl` (persist Found/Instrumental, never NotFound), `LrcLibClient` (scored matching, never first-result), `LyricsSettingsStore` (DataStore `lyrics_settings`).
-- **Dep edge `core:media → core:data`** (acyclic): `Media3EmbeddedFormatLyricsExtractor` implements the `core:data` port `EmbeddedFormatLyricsExtractor`. Media3 1.10: `MetadataRetriever.Builder` instance API; VorbisComment moved to `androidx.media3.extractor.metadata.vorbis`.
+- **Dep edge `core:media → core:data`** (acyclic): `Media3EmbeddedFormatLyricsExtractor` implements the `core:data` port `EmbeddedFormatLyricsExtractor`. Media3 1.11: `MetadataRetriever` lives in `media3-inspector` (`androidx.media3.inspector`), removed from `media3-exoplayer`; VorbisComment moved to `androidx.media3.extractor.metadata.vorbis`.
 - **Privacy rule:** track changes run local chain only (`lyricsJob` in MainViewModel, same cancel-restart pattern as waveform/color); LRCLIB fires only from `openLyrics()`/`refreshLyrics()`.
 - UI: `LyricsSheet.kt` is a lyrics **layer** — blurred-art background, top-bar chrome, big synced lyrics with a colorful active-line highlight, loading/message popup card, fade-in shuffle/repeat. Composed **inside** `QueueMorphLayer` (`LibraryScreen.kt`), below the morph overlay, mirroring `QueueSheet`'s relationship to it. It **is** part of the morph system: opening lyrics (`lyricsAnimatable`, mirrors `queueAnimatable`) is a `full → lyrics` stage-2 transition chained onto the existing `full → queue` lerp (`lerp(lerp(full, queue, queueProg), lyrics, lyricsProg)` per element) — mutually exclusive with queue, enforced at the two open triggers (`onShowQueue`/`onOpenLyrics` in `LibraryScreen`), not by branching the lerp math. Album art → thumbnail, title/artist → top-bar (left-aligned, no centered-text mode on `FadingMarqueeText`), prev/play/next → controls row all morph; shuffle/repeat fade in (no full-player position to travel from). The seek bar is the one new frozen anchor — `MorphAnchors` gained `seekBarLeftPx/TopPx/WidthPx/HeightPx`, reported by `FullPlayer`'s `VisualizerSeekBar` at collapsed rest same as art/title/controls; the overlay renders a second real `VisualizerSeekBar` lerping from that anchor into the lyrics view's bottom cluster, with drag disabled (`enabled` param) and the waveform-phase animation frozen mid-morph (reuses the existing `isPlaying && expandedFraction > 0.01f` gate). Lyrics-side target coordinates are computed from dp constants, not reported via new `onGloballyPositioned` calls — see Animation Pitfalls. Background blur is a hand-rolled Coil 3 `DownscaleBlurTransformation` (`components/BlurTransformation.kt`) since `Modifier.blur` is API 31+ only and Coil 3 has no built-in blur.
 - Settings layout: **Privacy** nav row (mask icon, subtitle = privacy meter e.g. `Ultra Super High ❤️‍🔥` / `High 😀`) → **Miscellaneous** nav row (tune icon, subtitle = `Lyrics source priority`) → About → Statistics. Privacy submenu (`NavRoute.SETTINGS_PRIVACY`): privacy meter card at top (general, opt-in online features lower it via `PrivacyMeter.kt` tradeoffs) + per-feature pills (today: Lyrics online search). Miscellaneous submenu (`NavRoute.SETTINGS_MISCELLANEOUS`): lyrics source priority chips. Chrome fade (`onSettings`) covers all three settings routes.
@@ -125,7 +125,7 @@ core/data/.../
 
 ## Tech Stack
 
-Kotlin + Jetpack Compose (M3) · Hilt · Media3/ExoPlayer · Room · Coil 3 (custom audio art fetcher) · Amplituda · Android `Visualizer` API · Palette API · minSdk 26 / targetSdk 35
+Kotlin + Jetpack Compose (M3) · Hilt · Media3/ExoPlayer · Room · Coil 3 (custom audio art fetcher) · Amplituda · Android `Visualizer` API · Palette API · minSdk 26 / targetSdk 37
 
 ## Design System
 

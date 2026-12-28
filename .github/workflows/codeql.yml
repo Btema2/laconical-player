@@ -47,9 +47,9 @@ jobs:
         if: matrix.language == 'java-kotlin'
         run: chmod +x gradlew
 
-      - name: Install Android SDK platform 36
+      - name: Install Android SDK platform 37
         if: matrix.language == 'java-kotlin'
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0"
 
       - name: Build
         if: matrix.language == 'java-kotlin'

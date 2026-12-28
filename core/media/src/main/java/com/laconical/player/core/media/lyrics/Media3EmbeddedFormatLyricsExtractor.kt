@@ -3,8 +3,8 @@ package com.laconical.player.core.media.lyrics
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.MetadataRetriever
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
+import androidx.media3.inspector.MetadataRetriever
 import com.laconical.player.core.data.lyrics.EmbeddedFormatLyricsExtractor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

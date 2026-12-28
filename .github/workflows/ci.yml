@@ -45,14 +45,16 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Install Android SDK platform 35
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35"
+      - name: Install Android SDK platform 37
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0"
 
       - name: Run lint
         run: ./gradlew lint --no-daemon --parallel --stacktrace
 
       - name: Run unit tests
-        run: ./gradlew :core:media:test --no-daemon --parallel --stacktrace
+        # :app tests need the debug-only ui-test-manifest, so run debug variants there;
+        # :core:model is a plain JVM module and has no testDebugUnitTest task.
+        run: ./gradlew testDebugUnitTest :core:model:test :core:media:test --continue --no-daemon --parallel --stacktrace
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --no-daemon --parallel --stacktrace
@@ -81,5 +83,5 @@ jobs:
         if: always()
         with:
           name: test-report
-          path: core/media/build/reports/tests/
+          path: '**/build/reports/tests/'
           retention-days: 30
