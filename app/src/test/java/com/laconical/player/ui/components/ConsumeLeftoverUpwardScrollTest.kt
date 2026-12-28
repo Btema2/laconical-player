@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
@@ -37,7 +36,7 @@ class ConsumeLeftoverUpwardScrollTest {
         val scroll = ScrollState(0)
         composeTestRule.setContent {
             Box(Modifier.size(200.dp).nestedScroll(ConsumeLeftoverUpwardScroll)) {
-                Column(Modifier.testTag("content").verticalScroll(scroll)) { Box(Modifier.height(600.dp)) }
+                Column(Modifier.testTag("content").verticalScroll(scroll)) { Box(Modifier.size(width = 200.dp, height = 600.dp)) }
             }
         }
         composeTestRule.onNodeWithTag("content").performTouchInput { swipeUp() }
