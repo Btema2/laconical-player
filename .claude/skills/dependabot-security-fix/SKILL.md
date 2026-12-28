@@ -9,7 +9,7 @@ description: Root-causes and genuinely fixes GitHub Dependabot security alerts i
 
 The fast way to make a Dependabot alert disappear is `gh api ... --method PATCH -f state=dismissed`. Don't reach for that as a first move. A dismissed alert just means a human said "ignore this" — the vulnerable code path can still be live. A **fixed** alert (`state: "fixed"`, written only by GitHub's own re-scan, never settable via PATCH) means GitHub independently confirmed the vulnerable version is genuinely gone from the resolved dependency graph. Chasing `state: "fixed"` instead of `dismissed` is the whole point of this skill — it's the difference between actually fixing the problem and hiding it from the dashboard.
 
-Corollary: if you genuinely cannot find a real fix (no patched version exists upstream, or the only fix requires something explicitly forbidden by the project — e.g. a pinned SDK/tooling version noted in CLAUDE.md), **stop and tell the user**, don't dismiss and don't force a workaround to look done. A stopped task with an honest blocker is worth more than a green dashboard hiding a real vulnerability.
+Corollary: if you genuinely cannot find a real fix (no patched version exists upstream, or the only fix requires something explicitly forbidden by the project — e.g. a pinned SDK/tooling version noted in AGENTS.md), **stop and tell the user**, don't dismiss and don't force a workaround to look done. A stopped task with an honest blocker is worth more than a green dashboard hiding a real vulnerability.
 
 ## Why "just bump the version" usually doesn't work
 
@@ -74,7 +74,7 @@ allprojects {
 
 Put this in the root `build.gradle.kts`, after the `plugins {}` block. If one already exists from a prior fix, extend its `force(...)` list rather than adding a second block — comment why each entry is there (which Dependabot alert number(s), which edge pulled it in) so the next person (or you, next session) doesn't have to re-derive it.
 
-Picking the target version: prefer a version that's **already resolving cleanly elsewhere in the SBOM** over the newest available. A dependency you've never exercised at a new major version (e.g. jumping a whole major netty line) can carry untested behavior changes; the goal here is closing a real vulnerability, not opportunistic upgrading. If the project has a CLAUDE.md or similar with explicit version pins (SDK versions, etc.), check it before choosing a fix that would violate one — if the only real fix requires violating a documented pin, that's a stop-and-report situation, not a judgment call to make silently.
+Picking the target version: prefer a version that's **already resolving cleanly elsewhere in the SBOM** over the newest available. A dependency you've never exercised at a new major version (e.g. jumping a whole major netty line) can carry untested behavior changes; the goal here is closing a real vulnerability, not opportunistic upgrading. If the project has a AGENTS.md or similar with explicit version pins (SDK versions, etc.), check it before choosing a fix that would violate one — if the only real fix requires violating a documented pin, that's a stop-and-report situation, not a judgment call to make silently.
 
 ### 5. Verify locally, before pushing
 
@@ -111,7 +111,7 @@ Once alerts clear, Dependabot's ordinary version-update bot (separate from its s
 
 - Check whether the PR corresponds to a **currently open** alert (re-run step 1) — if there are zero open alerts, it's not a security fix, it's routine housekeeping.
 - Be wary of PRs that would bump only *some* modules of a multi-artifact dependency (e.g. one Netty module) to a different version than the others still pinned — merging piecemeal can fragment a `force()` list into an inconsistent, untested mixed-version state.
-- Check the project's own pinned-version notes (CLAUDE.md-style) before merging anything touching a tool version (AGP, compileSdk, etc.) that's been explicitly frozen for a documented reason.
+- Check the project's own pinned-version notes (AGENTS.md-style) before merging anything touching a tool version (AGP, compileSdk, etc.) that's been explicitly frozen for a documented reason.
 
 ## Hard guardrails
 

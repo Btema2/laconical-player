@@ -273,8 +273,8 @@ fun LibraryScreen(
     // Applied ONLY via graphicsLayer.translationY (never a layout modifier) on both the
     // MiniPlayer sheet content and the QueueMorphLayer mini-side elements, so it moves the
     // whole strip as one unit without ever touching a measured node — the frozen morph
-    // anchors (sheetRootYPx, FullPlayer ghost positions) stay untouched. See CLAUDE.md
-    // "Animation Pitfalls" for why that discipline matters here.
+    // anchors (sheetRootYPx, FullPlayer ghost positions) stay untouched. See
+    // docs/morph-transition.md for why that discipline matters here.
     val dismissOffsetY = remember { Animatable(0f) }
     var warningStage by remember { mutableIntStateOf(0) } // 0=rest,1=pink,2=red,3=terminal
     var terminating by remember { mutableStateOf(false) }
@@ -283,7 +283,7 @@ fun LibraryScreen(
     // skipOffsetX mirrors dismissOffsetY exactly: sole source of truth for horizontal strip
     // displacement, applied ONLY via graphicsLayer.translationX on MiniPlayer + the
     // QueueMorphLayer mini-side ghosts — same layer-only discipline that protects the frozen
-    // morph anchors (see the dismissOffsetY comment above / CLAUDE.md "Animation Pitfalls").
+    // morph anchors (see the dismissOffsetY comment above / docs/morph-transition.md).
     val skipOffsetX = remember { Animatable(0f) }
     // True for the duration of the slide-out -> track-change -> slide-in sequence, so a new
     // gesture can't race an in-flight skip.
@@ -448,7 +448,7 @@ fun LibraryScreen(
     // sheet's offset — the full player's internal layout never moves relative to the sheet
     // root — so it only needs measuring once. The morph used to recompute it every frame
     // from two *live* onGloballyPositioned values. Newer Compose backs those callbacks with
-    // a throttled/debounced rect tracker (see CLAUDE.md → Compose dependency notes), so the
+    // a throttled/debounced rect tracker (see docs/morph-transition.md), so the
     // two values desync frame-to-frame and the "constant" difference wobbles → stutter; the
     // live-value readiness gate also flickered → the disappear/reappear flash.
     //
@@ -1663,8 +1663,8 @@ private fun smootherstep(t: Float): Float {
  * from [LocalDensity]/[containerHeightPx]/[MorphAnchors]/[screenWidthDp] but read inside a
  * `pointerInput(Unit)` block whose coroutine is NOT relaunched on recomposition. Wrapped in
  * `rememberUpdatedState` (like [onFlickState]/[onSkipCommitState]) so a live resize (e.g.
- * multi-window) can't leave the running gesture loop using stale distances — see CLAUDE.md's
- * "stale lambda in pointerInput" rule.
+ * multi-window) can't leave the running gesture loop using stale distances — see "Gestures"
+ * in docs/compose-pitfalls.md.
  */
 private data class MiniPlayerGestureTuning(
     val flickDistancePx: Float,
@@ -1828,7 +1828,7 @@ private fun QueueMorphLayer(
     // ── Lyrics view geometry (top bar + bottom cluster) ───────────────────────
     // All lyrics-side coordinates are computed from dp constants, never reported via a new
     // onGloballyPositioned — every extra live-reported position is another throttled-callback
-    // dependency that can desync per-frame (see CLAUDE.md morph pitfalls). Only the FULL-side
+    // dependency that can desync per-frame (see docs/morph-transition.md). Only the FULL-side
     // seek-bar rect is a reported-and-frozen anchor (captured at collapsed rest, same class as
     // the art/title/controls anchors) — everything below is a deterministic fixed layout.
     val lyricsTopBarHeightDp = statusBarPadding + 48.dp

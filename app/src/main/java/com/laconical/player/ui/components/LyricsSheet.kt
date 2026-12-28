@@ -91,7 +91,7 @@ import com.laconical.player.ui.MainViewModel
  * relationship `QueueSheet` has to that overlay. The overlay is the one that draws and lerps
  * the shared elements (album art → thumbnail, title/artist → top-bar center, seek bar,
  * prev/play/next) on top of this layer, so opening lyrics morphs continuously instead of
- * teleporting. See CLAUDE.md → "Lyrics (feature/lyrics)" and the mini→full Animation Pitfalls
+ * teleporting. See docs/lyrics.md, and docs/morph-transition.md for the mini→full rules
  * this composable deliberately does NOT touch — this is purely a `full → lyrics` stage-2
  * transition, analogous to `full → queue`.
  *
