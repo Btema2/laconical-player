@@ -178,7 +178,7 @@ translationY = when {
 }
 ```
 
-**Custom drag gestures: read before consume, feed whole changes to `VelocityTracker`.** (1) `change.positionChange()` returns zero once the change is consumed, so read the delta BEFORE `change.consume()`. (2) Use `tracker.addPointerInputChange(change)`, never `tracker.addPosition(...)`: since Compose UI 1.12 the tracker wraps the platform one, which reports 0 for quick flicks built from bare positions. Both together silently killed swipe-up-to-queue. Reuse `Modifier.swipeUpGesture` (covered by `SwipeUpGestureTest`).
+**Custom drag gestures: read before consume, feed whole changes to `VelocityTracker`.** (1) `change.positionChange()` returns zero once the change is consumed, so read the delta BEFORE `change.consume()`. (2) Use `tracker.addPointerInputChange(change)`, not `tracker.addPosition(...)`: bare positions drop the batched samples between frames, so a quick flick at a low frame rate measures as velocity 0. Together these made swipe-up-to-queue fail most of the time from v1.1 to v1.2.1 (not a library regression: the released v1.2.1 fails the same way). Reuse `Modifier.swipeUpGesture` (covered by `SwipeUpGestureTest`).
 
 **Stale lambda in `pointerInput`:** Never read a composition snapshot inside a `pointerInput` lambda. Read live source (`animatable.value`) or use `rememberUpdatedState`.
 

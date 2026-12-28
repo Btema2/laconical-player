@@ -8,8 +8,8 @@ All notable changes to Laconical Player are documented here.
 - Song Info in the 3-dot menu: tags, file path, size and date, plus bitrate, sample rate, bit depth, codec and channels (#72)
 
 ### Fixed
-- Swiping up on the full player now follows your finger to the queue, instead of only reacting to a fast flick
-- Mini player and queue swipes read flick speed correctly on the new Compose version
+- Swiping up on the full player now follows your finger to the queue. Before, it ignored the drag and often missed quick flicks too
+- Mini player and queue swipes measure flick speed more reliably on slower phones
 
 ### Changed
 - Top bar title is now "Library" (#73)

@@ -30,8 +30,8 @@ fun Modifier.swipeUpGesture(
     return pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            // Feed whole changes, never addPosition(): since Compose UI 1.12 the tracker wraps the
-            // platform one, which reports 0 for quick flicks built from bare positions.
+            // Feed whole changes, not addPosition(): bare positions drop the batched samples between
+            // frames, and a quick flick on a slow frame rate then measures as velocity 0.
             val tracker = VelocityTracker()
             tracker.addPointerInputChange(down)
             var totalDy = 0f
