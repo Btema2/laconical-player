@@ -93,6 +93,8 @@ app/.../
     LaconicalBottomNav.kt      # Bottom nav with selection indicator pill
     NavTransitions.kt          # Directional slide transition specs (SLIDE_DURATION_MS = 250 ms, internal→exported)
     StaggeredEntrance.kt       # Staggered list-item entrance modifier
+    SwipeUpGesture.kt          # Follow-finger swipe-up modifier (full player → queue)
+    SongInfoBottomSheet.kt     # Song info sheet (basic / technical tabs)
   ui/screens/
     AlbumsScreen.kt / AlbumDetailScreen.kt
     ArtistsScreen.kt / ArtistDetailScreen.kt
@@ -175,6 +177,8 @@ translationY = when {
     else -> 0f
 }
 ```
+
+**Custom drag gestures: read before consume, feed whole changes to `VelocityTracker`.** (1) `change.positionChange()` returns zero once the change is consumed, so read the delta BEFORE `change.consume()`. (2) Use `tracker.addPointerInputChange(change)`, never `tracker.addPosition(...)`: since Compose UI 1.12 the tracker wraps the platform one, which reports 0 for quick flicks built from bare positions. Both together silently killed swipe-up-to-queue. Reuse `Modifier.swipeUpGesture` (covered by `SwipeUpGestureTest`).
 
 **Stale lambda in `pointerInput`:** Never read a composition snapshot inside a `pointerInput` lambda. Read live source (`animatable.value`) or use `rememberUpdatedState`.
 

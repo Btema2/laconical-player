@@ -90,6 +90,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import com.laconical.player.ui.navigation.navEnterTransition
 import com.laconical.player.ui.navigation.navExitTransition
 import com.laconical.player.ui.navigation.navPopEnterTransition
@@ -1304,7 +1305,7 @@ fun LibraryScreen(
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val tracker = VelocityTracker()
-                            tracker.addPosition(down.uptimeMillis, down.position)
+                            tracker.addPointerInputChange(down)
                             var lockedAxis: DragAxis? = null
                             var totalDx = 0f
                             var totalDy = 0f
@@ -1391,7 +1392,7 @@ fun LibraryScreen(
                                 when (lockedAxis) {
                                     DragAxis.VERTICAL -> {
                                         // Only reached for downward drags — upward already broke above.
-                                        tracker.addPosition(change.uptimeMillis, change.position)
+                                        tracker.addPointerInputChange(change)
                                         // Flick 1/2 only bounce a short, fixed distance (matches the
                                         // original small overscroll bounce, clear of the nav bar);
                                         // only flick 3's drag (warningStage already 2, about to
@@ -1404,7 +1405,7 @@ fun LibraryScreen(
                                         change.consume()
                                     }
                                     DragAxis.HORIZONTAL -> {
-                                        tracker.addPosition(change.uptimeMillis, change.position)
+                                        tracker.addPointerInputChange(change)
                                         val tuning = gestureTuning.value
                                         val forward = totalDx < 0f
                                         val canMove = if (forward) viewModel.hasNextTrack()
