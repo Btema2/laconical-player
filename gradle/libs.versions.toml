@@ -1,7 +1,7 @@
 [versions]
 # Plugins
-agp = "9.4.0"
-kotlin = "2.3.21"
+agp = "9.5.0"
+kotlin = "2.4.20"
 ksp = "2.3.11"
 hilt = "2.60.1"
 amplituda = "2.3.1"
@@ -12,27 +12,27 @@ lifecycle = "2.10.0"
 activityCompose = "1.13.0"
 room = "2.8.5"
 datastore = "1.2.1"
-navigation = "2.9.8"
-media3 = "1.10.1"
+navigation = "2.10.2"
+media3 = "1.11.1"
 kotlinxCoroutines = "1.11.0"
 robolectric = "4.16.1"
 junit4 = "4.13.2"
 
 # Compose
-composeBom = "2026.06.01"
+composeBom = "2026.09.00"
 androidx-compose-material3 = "1.4.0"
 
 # Hilt Extensions
 androidx-hilt-navigation-compose = "1.3.0"
 
 # Image Loading
-coil = "3.4.0"
+coil = "3.6.3"
 
 # Networking (LRCLIB lyrics API; matches the version coil-network-okhttp already pulls in)
-okhttp = "5.4.0"
+okhttp = "5.5.1"
 
 # Colors
-palette = "1.0.0"
+palette = "1.1.0"
 
 [libraries]
 # AndroidX Core
@@ -64,6 +64,7 @@ androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navig
 
 # Media3
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+androidx-media3-inspector = { group = "androidx.media3", name = "media3-inspector", version.ref = "media3" }
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 androidx-media3-ui-compose = { group = "androidx.media3", name = "media3-ui-compose", version.ref = "media3" }

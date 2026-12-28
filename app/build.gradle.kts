@@ -10,14 +10,14 @@ plugins {
 
 android {
     namespace = "com.laconical.player"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.laconical.player"
         minSdk = 26
-        targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.1"
+        targetSdk = 37
+        versionCode = 5
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

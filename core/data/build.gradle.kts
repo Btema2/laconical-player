@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.laconical.player.core.data"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -145,7 +146,7 @@ fun QueueSheet(
                             awaitEachGesture {
                                 val down = awaitFirstDown()
                                 val tracker = VelocityTracker()
-                                tracker.addPosition(down.uptimeMillis, down.position)
+                                tracker.addPointerInputChange(down)
                                 do {
                                     val event = awaitPointerEvent()
                                     val change = event.changes.firstOrNull() ?: break
@@ -154,7 +155,7 @@ fun QueueSheet(
                                         onDragEnd(velocity.y)
                                         break
                                     }
-                                    tracker.addPosition(change.uptimeMillis, change.position)
+                                    tracker.addPointerInputChange(change)
                                     onDragDelta(change.positionChange().y)
                                     change.consume()
                                 } while (true)

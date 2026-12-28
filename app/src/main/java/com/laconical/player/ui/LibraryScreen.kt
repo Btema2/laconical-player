@@ -64,6 +64,7 @@ import com.laconical.player.ui.components.PlaylistMenuOverlay
 import com.laconical.player.ui.components.SortChipRow
 import com.laconical.player.ui.components.ShuffleFab
 import com.laconical.player.ui.components.PlaylistBottomSheet
+import com.laconical.player.ui.components.SongInfoBottomSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -89,6 +90,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import com.laconical.player.ui.navigation.navEnterTransition
 import com.laconical.player.ui.navigation.navExitTransition
 import com.laconical.player.ui.navigation.navPopEnterTransition
@@ -241,6 +243,8 @@ fun LibraryScreen(
     val playlists by viewModel.playlists.collectAsState()
     val playlistArtTracks by viewModel.playlistArtTracks.collectAsState()
     val favoriteIds by viewModel.favoriteIds.collectAsState()
+    val selectedSongInfoTrack by viewModel.selectedSongInfoTrack.collectAsState()
+    val songInfoDetails by viewModel.songInfoDetails.collectAsState()
     // Context menu state — hoisted here so overlay renders above all other layers
     var contextMenuTrack by remember { mutableStateOf<Track?>(null) }
     var contextMenuArtOffset by remember { mutableStateOf(Offset.Zero) }
@@ -1301,7 +1305,7 @@ fun LibraryScreen(
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val tracker = VelocityTracker()
-                            tracker.addPosition(down.uptimeMillis, down.position)
+                            tracker.addPointerInputChange(down)
                             var lockedAxis: DragAxis? = null
                             var totalDx = 0f
                             var totalDy = 0f
@@ -1388,7 +1392,7 @@ fun LibraryScreen(
                                 when (lockedAxis) {
                                     DragAxis.VERTICAL -> {
                                         // Only reached for downward drags — upward already broke above.
-                                        tracker.addPosition(change.uptimeMillis, change.position)
+                                        tracker.addPointerInputChange(change)
                                         // Flick 1/2 only bounce a short, fixed distance (matches the
                                         // original small overscroll bounce, clear of the nav bar);
                                         // only flick 3's drag (warningStage already 2, about to
@@ -1401,7 +1405,7 @@ fun LibraryScreen(
                                         change.consume()
                                     }
                                     DragAxis.HORIZONTAL -> {
-                                        tracker.addPosition(change.uptimeMillis, change.position)
+                                        tracker.addPointerInputChange(change)
                                         val tuning = gestureTuning.value
                                         val forward = totalDx < 0f
                                         val canMove = if (forward) viewModel.hasNextTrack()
@@ -1509,6 +1513,15 @@ fun LibraryScreen(
                     // contextMenuTrack intentionally NOT cleared — overlay stays alive
                     showCreateForPicker = true
                 },
+                onShowSongInfo = {
+                    val fromFullPlayer = isMenuFromFullPlayer
+                    contextMenuTrack = null
+                    isMenuFromFullPlayer = false
+                    if (fromFullPlayer) {
+                        scope.launch { scaffoldState.bottomSheetState.partialExpand() }
+                    }
+                    viewModel.openSongInfo(track)
+                },
             )
         }
         // ── Playlist context menu overlay ───────────────────────────────────
@@ -1611,6 +1624,14 @@ fun LibraryScreen(
             data = playlistToastData,
             onDismiss = { playlistToastData = null },
         )
+        selectedSongInfoTrack?.let { track ->
+            SongInfoBottomSheet(
+                track = track,
+                details = songInfoDetails,
+                dominantColor = playingTrackDominantColor,
+                onDismiss = { viewModel.closeSongInfo() },
+            )
+        }
     } // end outer Box
     } // end CompositionLocalProvider
 }
