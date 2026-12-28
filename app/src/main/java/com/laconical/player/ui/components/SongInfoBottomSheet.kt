@@ -378,8 +378,8 @@ private fun AdvancedInfoTab(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                SpecBadge(label = "Codec", value = details.codec ?: "Audio", accentColor = accentColor)
-                SpecBadge(label = "Channels", value = details.channels ?: "Stereo", accentColor = accentColor)
+                SpecBadge(label = "Codec", value = details.codec ?: "N/A", accentColor = accentColor)
+                SpecBadge(label = "Channels", value = details.channels ?: "N/A", accentColor = accentColor)
             }
         }
     }

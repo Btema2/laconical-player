@@ -1,10 +1,12 @@
 package com.laconical.player.core.data
 
 import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import com.laconical.player.core.model.Track
@@ -47,6 +49,11 @@ class AudioMetadataExtractor @Inject constructor(
             genre = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE)
             discNumber = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER)
             mimeType = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                bitDepth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE)
+                    ?.toIntOrNull()
+                    ?.takeIf { it > 0 }
+            }
         } catch (e: Exception) {
             Log.w("AudioMetadataExtractor", "Failed to extract metadata using MediaMetadataRetriever for URI: $uri", e)
         } finally {
@@ -78,12 +85,15 @@ class AudioMetadataExtractor @Inject constructor(
             }
 
             try {
-                val proj = arrayOf(
-                    MediaStore.Audio.Media.DATA,
-                    MediaStore.Audio.Media.RELATIVE_PATH,
-                    MediaStore.Audio.Media.DISPLAY_NAME,
-                    MediaStore.Audio.Media.DATE_MODIFIED,
-                )
+                val proj = buildList {
+                    add(MediaStore.Audio.Media.DATA)
+                    add(MediaStore.Audio.Media.DISPLAY_NAME)
+                    add(MediaStore.Audio.Media.DATE_MODIFIED)
+                    // Querying a column the provider doesn't know fails the whole query.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        add(MediaStore.Audio.Media.RELATIVE_PATH)
+                    }
+                }.toTypedArray()
                 context.contentResolver.query(uri, proj, null, null, null)?.use { cursor ->
                     if (cursor.moveToFirst()) {
                         val dataIdx = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
@@ -138,16 +148,13 @@ class AudioMetadataExtractor @Inject constructor(
                                 else -> "$chCount Channels"
                             }
                         }
-                        if (format.containsKey("pcm-encoding")) {
-                            val encoding = format.getInteger("pcm-encoding")
-                            bitDepth = when (encoding) {
-                                2 -> 16
-                                3 -> 8
-                                4 -> 32
-                                else -> 24
-                            }
+                        if (bitDepth == null &&
+                            isPcmContainer(mimeType) &&
+                            format.containsKey(MediaFormat.KEY_PCM_ENCODING)
+                        ) {
+                            bitDepth = pcmEncodingBits(format.getInteger(MediaFormat.KEY_PCM_ENCODING))
                         }
-                        codec = mime.removePrefix("audio/").uppercase(Locale.getDefault())
+                        codec = codecLabel(trackMime = mime, containerMime = mimeType)
                         break
                     }
                 }
@@ -165,9 +172,9 @@ class AudioMetadataExtractor @Inject constructor(
             dateAddedFormatted = dateAddedFormatted ?: "Unknown",
             bitrateKbps = bitrate,
             sampleRateHz = sampleRate,
-            bitDepthBits = bitDepth ?: 16,
-            channels = channelsStr ?: "Stereo",
-            codec = codec ?: "AUDIO",
+            bitDepthBits = bitDepth,
+            channels = channelsStr,
+            codec = codec,
             albumArtist = albumArtist,
             composer = composer,
             year = year,
@@ -188,4 +195,33 @@ class AudioMetadataExtractor @Inject constructor(
     }
 
     private fun String?.isNull_or_blank(): Boolean = this == null || this.trim().isEmpty()
+}
+
+private const val MIME_RAW = "audio/raw"
+
+/** True for containers that store PCM as is, where the track's PCM encoding is the source bit depth. */
+internal fun isPcmContainer(containerMime: String?): Boolean =
+    containerMime in setOf(MIME_RAW, "audio/wav", "audio/x-wav", "audio/vnd.wave", "audio/aiff", "audio/x-aiff")
+
+/** Bits per sample for an [AudioFormat] PCM encoding, or null when it is not a known PCM encoding. */
+internal fun pcmEncodingBits(encoding: Int): Int? = when (encoding) {
+    AudioFormat.ENCODING_PCM_8BIT -> 8
+    AudioFormat.ENCODING_PCM_16BIT -> 16
+    AudioFormat.ENCODING_PCM_24BIT_PACKED -> 24
+    AudioFormat.ENCODING_PCM_32BIT, AudioFormat.ENCODING_PCM_FLOAT -> 32
+    else -> null
+}
+
+/**
+ * Codec name to display. [MediaExtractor] decodes FLAC itself and reports the track as `audio/raw`,
+ * so for raw tracks the container MIME type names the real codec.
+ */
+internal fun codecLabel(trackMime: String, containerMime: String?): String {
+    val mime = if (trackMime == MIME_RAW && !isPcmContainer(containerMime)) containerMime ?: trackMime else trackMime
+    return when (val name = mime.removePrefix("audio/").lowercase(Locale.ROOT)) {
+        "mpeg" -> "MP3"
+        "mp4a-latm" -> "AAC"
+        "raw" -> "PCM"
+        else -> name.uppercase(Locale.ROOT)
+    }
 }
