@@ -41,12 +41,12 @@ Built with **Kotlin**, **Jetpack Compose (Material 3)**, and **Android Media3 (E
   Big, morphing lyrics view with an active-line highlight and tap-to-seek. Looks up embedded ID3/Vorbis tags, then a sibling `.lrc` file, then (only if you opt in) [LRCLIB](https://lrclib.net) — never audio, just title/artist/album/duration. Fetched lyrics are cached on-device so the same track never needs a second lookup.
 * **Privacy Meter**
   A dedicated Privacy settings screen shows exactly how private you currently are, with every online feature (today: lyrics lookup) opt-in and off by default.
-* **Dual-Layer Waveform Seeking**
-  Two separate visualization layers: a static pre-decoded waveform seek bar powered by Amplituda, and a real-time audio visualizer driven by the Android `Visualizer` API. Fails safe to a smooth sine-wave when silent so it never looks dead.
+* **Waveform Seek Bar**
+  The seek bar is a flowing wave instead of a flat line. Scrub anywhere along it to jump through the track.
 * **Physics Particles**
   Floating particle fields on active track list rows and the full player, tied directly to playback state and audio amplitude.
 * **Pulsating Art**
-  The album artwork scales and pulses in real time, synced perfectly to decoded waveform amplitude and playback.
+  The album artwork scales and pulses with the track's loudness, decoded ahead of time with Amplituda.
 * **Gesture-First Mini Player**
   Swipe left/right on the mini player to skip tracks, swipe down to dismiss, swipe up (from anywhere on the full player) to open the queue.
 * **Sort & Shuffle Everywhere**
@@ -54,7 +54,7 @@ Built with **Kotlin**, **Jetpack Compose (Material 3)**, and **Android Media3 (E
 * **Offline & Privacy-First**
   No trackers, no analytics. Every online feature is opt-in and clearly labeled — by default your music and your listening habits never leave your device.
 * **Zero Memory Leaks**
-  Under the hood, we use serialized database operations, scoped coroutine lifecycles, and a single process-lifetime `MediaController` so the app won't hog your background RAM.
+  Under the hood, we use serialized database operations, scoped coroutine lifecycles, and a single shared `ExoPlayer` instance so the app won't hog your background RAM.
 
 ---
 
@@ -63,8 +63,9 @@ Built with **Kotlin**, **Jetpack Compose (Material 3)**, and **Android Media3 (E
 Laconical Player is fully compilable locally.
 
 ### Prerequisites
-- **Android Studio Ladybug** (or newer)
-- Android SDK 36 installed
+- **Android Studio Rabbit 2 (2026.2.2)** or newer
+- Android SDK 37 installed
+- JDK 21
 
 ### Build Command
 Compile the debug APK with:
