@@ -56,7 +56,7 @@ allprojects {
                 "io.netty:netty-codec-socks:4.2.19.Final",
                 "io.netty:netty-handler:4.2.19.Final",
                 "io.netty:netty-handler-proxy:4.2.19.Final",
-                "io.netty:netty-transport-native-unix-common:4.2.19.Final",
+                "io.netty:netty-transport-native-unix-common:4.2.22.Final",
                 "org.bouncycastle:bcprov-jdk18on:1.86",
                 "org.bouncycastle:bcpkix-jdk18on:1.86",
                 "org.apache.commons:commons-lang3:3.20.0",
