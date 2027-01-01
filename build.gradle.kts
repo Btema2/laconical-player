@@ -16,7 +16,7 @@ buildscript {
             add("classpath", "org.bouncycastle:bcprov-jdk18on:1.86")
             add("classpath", "org.bouncycastle:bcpkix-jdk18on:1.86")
             // jose4j vulnerability (Dependabot #18).
-            add("classpath", "org.bitbucket.b_c:jose4j:0.9.6")
+            add("classpath", "org.bitbucket.b_c:jose4j:0.9.7")
             // commons-lang3 vulnerability (Dependabot #12).
             add("classpath", "org.apache.commons:commons-lang3:3.20.0")
         }
