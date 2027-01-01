@@ -14,7 +14,7 @@ buildscript {
             add("classpath", "io.netty:netty-handler-proxy:4.2.19.Final")
             // Bouncy Castle vulnerabilities (Dependabot #21–#23).
             add("classpath", "org.bouncycastle:bcprov-jdk18on:1.86")
-            add("classpath", "org.bouncycastle:bcpkix-jdk18on:1.86")
+            add("classpath", "org.bouncycastle:bcpkix-jdk18on:1.87")
             // jose4j vulnerability (Dependabot #18).
             add("classpath", "org.bitbucket.b_c:jose4j:0.9.6")
             // commons-lang3 vulnerability (Dependabot #12).
@@ -58,7 +58,7 @@ allprojects {
                 "io.netty:netty-handler-proxy:4.2.19.Final",
                 "io.netty:netty-transport-native-unix-common:4.2.19.Final",
                 "org.bouncycastle:bcprov-jdk18on:1.86",
-                "org.bouncycastle:bcpkix-jdk18on:1.86",
+                "org.bouncycastle:bcpkix-jdk18on:1.87",
                 "org.apache.commons:commons-lang3:3.20.0",
                 "org.apache.httpcomponents:httpclient:4.5.14",
             )
