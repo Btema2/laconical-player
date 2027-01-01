@@ -7,7 +7,7 @@ buildscript {
             // Netty vulnerabilities (Dependabot #10–#15, #17, #19–#20, #24–#29, #31–#39).
             // All Netty modules must be pinned to the same version.
             add("classpath", "io.netty:netty-codec:4.2.19.Final")
-            add("classpath", "io.netty:netty-codec-http:4.2.19.Final")
+            add("classpath", "io.netty:netty-codec-http:4.2.22.Final")
             add("classpath", "io.netty:netty-codec-http2:4.2.19.Final")
             add("classpath", "io.netty:netty-common:4.2.19.Final")
             add("classpath", "io.netty:netty-handler:4.2.19.Final")
@@ -51,7 +51,7 @@ allprojects {
                 "io.netty:netty-transport:4.2.19.Final",
                 "io.netty:netty-resolver:4.2.19.Final",
                 "io.netty:netty-codec:4.2.19.Final",
-                "io.netty:netty-codec-http:4.2.19.Final",
+                "io.netty:netty-codec-http:4.2.22.Final",
                 "io.netty:netty-codec-http2:4.2.19.Final",
                 "io.netty:netty-codec-socks:4.2.19.Final",
                 "io.netty:netty-handler:4.2.19.Final",
