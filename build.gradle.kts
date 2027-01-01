@@ -48,7 +48,7 @@ allprojects {
             force(
                 "io.netty:netty-common:4.2.19.Final",
                 "io.netty:netty-buffer:4.2.19.Final",
-                "io.netty:netty-transport:4.2.19.Final",
+                "io.netty:netty-transport:4.2.22.Final",
                 "io.netty:netty-resolver:4.2.19.Final",
                 "io.netty:netty-codec:4.2.19.Final",
                 "io.netty:netty-codec-http:4.2.19.Final",
