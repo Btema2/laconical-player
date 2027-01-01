@@ -53,7 +53,7 @@ allprojects {
                 "io.netty:netty-codec:4.2.19.Final",
                 "io.netty:netty-codec-http:4.2.19.Final",
                 "io.netty:netty-codec-http2:4.2.19.Final",
-                "io.netty:netty-codec-socks:4.2.19.Final",
+                "io.netty:netty-codec-socks:4.2.22.Final",
                 "io.netty:netty-handler:4.2.19.Final",
                 "io.netty:netty-handler-proxy:4.2.19.Final",
                 "io.netty:netty-transport-native-unix-common:4.2.19.Final",
